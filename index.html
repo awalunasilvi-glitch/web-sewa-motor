@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rental Motor</title>
+
+  <?!= include('style'); ?>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+<!-- HEADER SEDERHANA -->
+<header class="top">
+  <div class="container">
+    <div class="brand-mark">RM</div>
+    <h1>Rental Motor</h1>
+    <p>Teman perjalananmu, kapan pun dan ke mana pun.</p>
+  </div>
+</header>
+
+<!-- KATALOG MOTOR -->
+<section class="section">
+  <div class="container">
+
+    <div class="section-title">
+      <h2>Pilihan Motor</h2>
+      <p>Pilih motor sesuai kebutuhan perjalananmu.</p>
+    </div>
+
+    <div class="motor-grid" id="motorGrid">
+      <div class="loading">Memuat pilihan motor...</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FORM SEWA -->
+<section class="section booking-section">
+  <div class="container">
+
+    <div class="section-title">
+      <h2>Form Penyewaan Motor</h2>
+      <p>Lengkapi data berikut untuk melakukan pemesanan.</p>
+    </div>
+
+    <div class="form-card">
+
+      <form id="bookingForm">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="nama">Nama Customer</label>
+            <input
+              type="text"
+              id="nama"
+              placeholder="Nama lengkap"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="whatsapp">Nomor WhatsApp</label>
+            <input
+              type="tel"
+              id="whatsapp"
+              placeholder="08xxxxxxxxxx"
+              required
+            >
+          </div>
+
+          <div class="form-group full">
+            <label for="alamat">Alamat</label>
+            <textarea
+              id="alamat"
+              rows="3"
+              placeholder="Masukkan alamat lengkap"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="motor">Jenis Motor</label>
+            <select id="motor" required>
+              <option value="">Pilih jenis motor</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="mulai">Tanggal Sewa</label>
+            <input type="date" id="mulai" required>
+          </div>
+
+          <div class="form-group">
+            <label for="selesai">Tanggal Pengembalian</label>
+            <input type="date" id="selesai" required>
+          </div>
+
+          <div class="form-group">
+            <label for="durasi">Durasi Sewa</label>
+            <input
+              type="text"
+              id="durasi"
+              value="0 Hari"
+              readonly
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="pembayaran">Metode Pembayaran</label>
+            <select id="pembayaran" required>
+              <option value="">Pilih metode pembayaran</option>
+              <option value="Cash (Pembayaran Langsung)">
+                Cash (Pembayaran Langsung)
+              </option>
+              <option value="QRIS (Simulasi)">
+                QRIS (Simulasi)
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- QRIS SIMULASI -->
+        <div class="qris-box" id="qrisBox">
+          <div class="qris-heading">
+            <strong>QRIS SIMULASI</strong>
+            <span>Demo pembayaran</span>
+          </div>
+
+          <div id="qrcode"></div>
+
+          <p>
+            QR ini hanya untuk simulasi tampilan pembayaran.
+            Bukan QR pembayaran asli dan tidak dapat digunakan
+            untuk transaksi.
+          </p>
+        </div>
+
+        <!-- CEK KETERSEDIAAN -->
+        <div class="availability" id="availability">
+          Pilih motor dan tanggal sewa untuk mengecek ketersediaan unit.
+        </div>
+
+        <div class="agreement">
+          <input type="checkbox" id="setuju" required>
+          <label for="setuju">
+            Saya menyetujui syarat dan ketentuan sewa serta memahami
+            bahwa pesanan yang telah berhasil disimpan tidak dapat dibatalkan.
+          </label>
+        </div>
+
+        <button type="submit" class="submit-button" id="submitBtn" disabled>
+          Simpan Pemesanan
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- RINGKASAN SEWA -->
+    <div class="section-title summary-title">
+      <h2>Ringkasan Sewa</h2>
+      <p>Informasi pemesanan akan terisi secara otomatis.</p>
+    </div>
+
+    <div class="summary-card">
+
+      <div class="summary-top">
+        <div>
+          <span class="summary-label">RENTAL SUMMARY</span>
+          <h3>Detail Penyewaan</h3>
+        </div>
+
+        <div class="summary-logo">RM</div>
+      </div>
+
+      <div class="summary-grid">
+
+        <div class="summary-item">
+          <span>Nama Customer</span>
+          <strong id="sNama">-</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Nomor WhatsApp</span>
+          <strong id="sWA">-</strong>
+        </div>
+
+        <div class="summary-item full">
+          <span>Alamat</span>
+          <strong id="sAlamat">-</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Jenis Motor</span>
+          <strong id="sMotor">-</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Harga Sewa / Hari</span>
+          <strong id="sHarga">Rp0</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Tanggal Sewa</span>
+          <strong id="sMulai">-</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Tanggal Pengembalian</span>
+          <strong id="sSelesai">-</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Durasi Sewa</span>
+          <strong id="sDurasi">0 Hari</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Metode Pembayaran</span>
+          <strong id="sPembayaran">-</strong>
+        </div>
+
+      </div>
+
+      <div class="total-box">
+        <span>Total Biaya Sewa</span>
+        <strong id="sTotal">Rp0</strong>
+      </div>
+
+      <p class="calculation-note">
+        Perhitungan durasi termasuk tanggal sewa dan tanggal pengembalian.
+      </p>
+
+    </div>
+
+    <!-- STATUS SEWA -->
+    <div class="status-card" id="statusCard">
+
+      <h3>Status Sewa</h3>
+
+      <div class="status-badge" id="statusBadge">
+        Belum ada pemesanan
+      </div>
+
+      <p id="statusDescription">
+        Status pemesanan akan muncul setelah kamu menyimpan pesanan.
+      </p>
+
+    </div>
+
+    <!-- BUKTI SEWA -->
+    <div class="receipt-section" id="receiptSection">
+
+      <div class="section-title">
+        <h2>Bukti Sewa</h2>
+        <p>Bukti pemesanan ditampilkan setelah pesanan berhasil disimpan.</p>
+      </div>
+
+      <div class="receipt-note">
+        NB: Simpan bukti pemesanan ini dan kirimkan kepada pemilik rental saat menghubungi WhatsApp.
+      </div>
+
+      <div class="receipt-card" id="receiptCard">
+
+        <div class="receipt-header">
+          <div class="receipt-logo">RM</div>
+          <h2>Rental Motor</h2>
+          <p>Bukti Pemesanan Sewa Motor</p>
+        </div>
+
+        <div class="receipt-success">
+          <span class="success-icon">✓</span>
+          <div>
+            <strong>Pesanan Berhasil Disimpan</strong>
+            <small>Menunggu konfirmasi pemilik rental</small>
+          </div>
+        </div>
+
+        <div class="receipt-number">
+          <span>Nomor Pesanan</span>
+          <strong id="rNomor">-</strong>
+        </div>
+
+        <div class="receipt-details">
+
+          <div class="receipt-row">
+            <span>Nama Customer</span>
+            <strong id="rNama">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>WhatsApp</span>
+            <strong id="rWA">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Alamat</span>
+            <strong id="rAlamat">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Jenis Motor</span>
+            <strong id="rMotor">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Tanggal Sewa</span>
+            <strong id="rMulai">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Tanggal Pengembalian</span>
+            <strong id="rSelesai">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Durasi Sewa</span>
+            <strong id="rDurasi">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Harga per Hari</span>
+            <strong id="rHarga">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Metode Pembayaran</span>
+            <strong id="rPembayaran">-</strong>
+          </div>
+
+          <div class="receipt-row">
+            <span>Status Sewa</span>
+            <strong id="rStatus">-</strong>
+          </div>
+
+        </div>
+
+        <div class="receipt-total">
+          <span>Total Biaya Sewa</span>
+          <strong id="rTotal">Rp0</strong>
+        </div>
+
+        <div class="receipt-footer">
+          <p>Teman perjalananmu, kapan pun dan ke mana pun.</p>
+          <small>© 2026 Rental Motor</small>
+        </div>
+
+      </div>
+
+      <button class="download-button" onclick="downloadPNG()">
+        Simpan Bukti Sewa (PNG)
+      </button>
+
+      <div class="contact-owner">
+        <h3>Hubungi</h3>
+        <p>Untuk konfirmasi pemesanan, silakan hubungi pemilik rental.</p>
+
+        <a
+          href="https://wa.me/6285725648570"
+          target="_blank"
+          class="contact-link"
+          onclick="return bukaWA()"
+        >
+          WhatsApp Pemilik Rental
+        </a>
+
+        <p class="contact-number">0857-2564-8570</p>
+
+        <small>
+          Pesan WhatsApp akan otomatis berisi data pemesanan yang telah diisi.
+        </small>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- SYARAT DAN KETENTUAN -->
+<section class="section terms-section">
+  <div class="container">
+
+    <div class="section-title">
+      <h2>Syarat dan Ketentuan</h2>
+    </div>
+
+    <div class="terms-card">
+
+      <ol>
+        <li>Customer wajib mengisi data pemesanan dengan benar.</li>
+        <li>Pemesanan motor menyesuaikan ketersediaan unit.</li>
+        <li>Setiap jenis motor tersedia sebanyak 3 unit.</li>
+        <li>Harga sewa dihitung berdasarkan durasi pemakaian.</li>
+        <li>Pembayaran dilakukan secara langsung.</li>
+        <li>Pemesanan menunggu konfirmasi dari pihak rental.</li>
+        <li>Pesanan yang telah berhasil disimpan tidak dapat dibatalkan.</li>
+      </ol>
+
+    </div>
+
+    <!-- PERINGATAN -->
+    <div class="warning-card">
+      <div class="warning-icon">!</div>
+
+      <div>
+        <h3>Perhatian</h3>
+        <p>
+          Penyewa bertanggung jawab atas kondisi unit motor selama
+          masa penyewaan, termasuk apabila terjadi kerusakan pada unit.
+        </p>
+      </div>
+    </div>
+
+    <div class="inspection-card">
+      <strong>PERINGATAN PENGECEKAN UNIT</strong>
+
+      <p>
+        Cek kembali kondisi motor saat pengambilan dan pengembalian unit.
+        Pastikan kondisi kendaraan sesuai dan tidak ada kerusakan yang
+        terlewat saat pemeriksaan.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+
+    <h2>Rental Motor</h2>
+    <p>Teman perjalananmu, kapan pun dan ke mana pun.</p>
+
+    <div class="footer-contact">
+      <h3>HUBUNGI SAYA</h3>
+      <span>WhatsApp Pemilik Rental</span>
+
+      <a
+        href="https://wa.me/6285725648570"
+        target="_blank"
+      >
+        0857-2564-8570
+      </a>
+
+      <small>Klik nomor di atas untuk menghubungi melalui WhatsApp.</small>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 Rental Motor. All Rights Reserved.
+    </div>
+
+  </div>
+</footer>
+
+<script>
+let daftarMotor = [];
+let pesananTerakhir = null;
+let motorTersedia = false;
+let sedangMenyimpan = false;
+
+const OWNER_WA = "6285725648570";
+
+const rupiah = angka =>
+  "Rp" + Number(angka || 0).toLocaleString("id-ID");
+
+function formatTanggal(tanggal) {
+  if (!tanggal) return "-";
+
+  const p = tanggal.split("-");
+
+  if (p.length !== 3) return tanggal;
+
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+
+function hitungHari(mulai, selesai) {
+  if (!mulai || !selesai || selesai < mulai) return 0;
+
+  const start = new Date(mulai + "T12:00:00");
+  const end = new Date(selesai + "T12:00:00");
+
+  return Math.round((end - start) / 86400000) + 1;
+}
+
+function getMotor() {
+  return daftarMotor.find(
+    m => m.nama === document.getElementById("motor").value
+  );
+}
+
+/* LOAD KATALOG */
+function loadMotor() {
+  google.script.run
+    .withSuccessHandler(function(data) {
+      daftarMotor = data || [];
+
+      renderMotor();
+      isiSelectMotor();
+      updateSummary();
+    })
+    .withFailureHandler(function() {
+      document.getElementById("motorGrid").innerHTML =
+        "<p>Gagal memuat katalog motor.</p>";
+    })
+    .getDataMotor();
+}
+
+/* KATALOG */
+function renderMotor() {
+  const grid = document.getElementById("motorGrid");
+
+  grid.innerHTML = "";
+
+  daftarMotor.forEach(m => {
+    const card = document.createElement("article");
+
+    card.className = "motor-card";
+    card.dataset.motor = m.nama;
+
+    card.innerHTML = `
+      <div class="motor-image">
+        <img
+          src="${m.gambar}"
+          alt="${m.nama}"
+          loading="lazy"
+          onerror="this.style.display='none'; this.parentElement.classList.add('image-missing');"
+        >
+      </div>
+
+      <div class="motor-info">
+        <h3>${m.nama}</h3>
+
+        <div class="price">
+          ${rupiah(m.harga)}
+          <span>/ hari</span>
+        </div>
+
+        <div class="stock">
+          <span class="stock-dot"></span>
+          Tersedia ${m.stok} unit
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", function() {
+      pilihMotor(m.nama);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function isiSelectMotor() {
+  const select = document.getElementById("motor");
+
+  select.innerHTML = '<option value="">Pilih jenis motor</option>';
+
+  daftarMotor.forEach(m => {
+    const option = document.createElement("option");
+
+    option.value = m.nama;
+    option.textContent =
+      m.nama + " — " + rupiah(m.harga) + "/hari";
+
+    select.appendChild(option);
+  });
+}
+
+function pilihMotor(nama) {
+  document.getElementById("motor").value = nama;
+
+  document.querySelectorAll(".motor-card").forEach(card => {
+    card.classList.toggle(
+      "selected",
+      card.dataset.motor === nama
+    );
+  });
+
+  updateSummary();
+  cekStok();
+}
+
+/* RINGKASAN OTOMATIS */
+function updateSummary() {
+  const motor = getMotor();
+
+  const nama = document.getElementById("nama").value;
+  const wa = document.getElementById("whatsapp").value;
+  const alamat = document.getElementById("alamat").value;
+  const mulai = document.getElementById("mulai").value;
+  const selesai = document.getElementById("selesai").value;
+  const pembayaran = document.getElementById("pembayaran").value;
+
+  const durasi = hitungHari(mulai, selesai);
+  const harga = motor ? motor.harga : 0;
+  const total = durasi * harga;
+
+  document.getElementById("durasi").value =
+    durasi + " Hari";
+
+  document.getElementById("sNama").textContent =
+    nama || "-";
+
+  document.getElementById("sWA").textContent =
+    wa || "-";
+
+  document.getElementById("sAlamat").textContent =
+    alamat || "-";
+
+  document.getElementById("sMotor").textContent =
+    motor ? motor.nama : "-";
+
+  document.getElementById("sHarga").textContent =
+    rupiah(harga);
+
+  document.getElementById("sMulai").textContent =
+    formatTanggal(mulai);
+
+  document.getElementById("sSelesai").textContent =
+    formatTanggal(selesai);
+
+  document.getElementById("sDurasi").textContent =
+    durasi + " Hari";
+
+  document.getElementById("sPembayaran").textContent =
+    pembayaran || "-";
+
+  document.getElementById("sTotal").textContent =
+    rupiah(total);
+
+  updateQRIS();
+}
+
+/* QRIS SIMULASI */
+function updateQRIS() {
+  const box = document.getElementById("qrisBox");
+  const qrcode = document.getElementById("qrcode");
+
+  const pembayaran = document.getElementById("pembayaran").value;
+
+  if (pembayaran !== "QRIS (Simulasi)") {
+    box.style.display = "none";
+    qrcode.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  qrcode.innerHTML = "";
+
+  const motor = getMotor();
+  const mulai = document.getElementById("mulai").value;
+  const selesai = document.getElementById("selesai").value;
+  const durasi = hitungHari(mulai, selesai);
+  const total = motor ? motor.harga * durasi : 0;
+
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrcode, {
+      text: "SIMULASI RENTAL MOTOR | " +
+        (motor ? motor.nama : "-") +
+        " | " + total,
+      width: 160,
+      height: 160,
+      colorDark: "#511323",
+      colorLight: "#fffdf9"
+    });
+  }
+}
+
+/* CEK STOK */
+function cekStok() {
+  const motor = document.getElementById("motor").value;
+  const mulai = document.getElementById("mulai").value;
+  const selesai = document.getElementById("selesai").value;
+
+  const box = document.getElementById("availability");
+  const button = document.getElementById("submitBtn");
+
+  motorTersedia = false;
+
+  if (!motor || !mulai || !selesai) {
+    box.className = "availability";
+    box.textContent =
+      "Pilih motor dan tanggal sewa untuk mengecek ketersediaan unit.";
+
+    button.disabled = true;
+    return;
+  }
+
+  if (selesai < mulai) {
+    box.className = "availability availability-error";
+    box.textContent =
+      "Tanggal pengembalian tidak boleh sebelum tanggal sewa.";
+
+    button.disabled = true;
+    return;
+  }
+
+  box.className = "availability availability-loading";
+  box.textContent = "Memeriksa ketersediaan unit...";
+  button.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (result.tersedia) {
+        motorTersedia = true;
+
+        box.className = "availability availability-success";
+        box.textContent =
+          result.pesan +
+          " Sisa unit: " +
+          result.sisa +
+          " dari " +
+          result.stok +
+          " unit.";
+
+        button.disabled = sedangMenyimpan;
+      } else {
+        motorTersedia = false;
+
+        box.className = "availability availability-error";
+        box.textContent = result.pesan;
+
+        button.disabled = true;
+      }
+    })
+    .withFailureHandler(function() {
+      motorTersedia = false;
+
+      box.className = "availability availability-error";
+      box.textContent = "Gagal memeriksa stok.";
+
+      button.disabled = true;
+    })
+    .cekKetersediaan(motor, mulai, selesai);
+}
+
+/* EVENT FORM */
+document.getElementById("motor").addEventListener("change", function() {
+  pilihMotor(this.value);
+});
+
+document.getElementById("mulai").addEventListener("change", function() {
+  const mulai = this.value;
+  const selesaiInput = document.getElementById("selesai");
+
+  selesaiInput.min = mulai;
+
+  if (selesaiInput.value && selesaiInput.value < mulai) {
+    selesaiInput.value = "";
+  }
+
+  updateSummary();
+  cekStok();
+});
+
+document.getElementById("selesai").addEventListener("change", function() {
+  updateSummary();
+  cekStok();
+});
+
+document.getElementById("pembayaran").addEventListener("change", updateSummary);
+
+["nama", "whatsapp", "alamat"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSummary);
+});
+
+/* TANGGAL MINIMUM */
+const now = new Date();
+
+const today =
+  now.getFullYear() + "-" +
+  String(now.getMonth() + 1).padStart(2, "0") + "-" +
+  String(now.getDate()).padStart(2, "0");
+
+document.getElementById("mulai").min = today;
+document.getElementById("selesai").min = today;
+
+/* SUBMIT */
+document.getElementById("bookingForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (sedangMenyimpan) return;
+
+  if (!motorTersedia) {
+    alert("Motor belum tersedia untuk tanggal tersebut.");
+    return;
+  }
+
+  if (!document.getElementById("setuju").checked) {
+    alert("Silakan setujui syarat dan ketentuan.");
+    return;
+  }
+
+  const data = {
+    nama: document.getElementById("nama").value.trim(),
+    whatsapp: document.getElementById("whatsapp").value.trim(),
+    alamat: document.getElementById("alamat").value.trim(),
+    motor: document.getElementById("motor").value,
+    mulai: document.getElementById("mulai").value,
+    selesai: document.getElementById("selesai").value,
+    pembayaran: document.getElementById("pembayaran").value
+  };
+
+  sedangMenyimpan = true;
+
+  const button = document.getElementById("submitBtn");
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      sedangMenyimpan = false;
+      button.textContent = "Simpan Pemesanan";
+
+      if (!result || !result.sukses) {
+        button.disabled = false;
+        alert("Pesanan belum berhasil disimpan.");
+        return;
+      }
+
+      pesananTerakhir = result;
+
+      tampilkanBukti(result);
+
+      document.getElementById("statusBadge").textContent =
+        result.status;
+
+      document.getElementById("statusDescription").textContent =
+        "Pesanan telah tersimpan. Silakan hubungi pemilik rental melalui WhatsApp untuk konfirmasi.";
+
+      document.getElementById("statusCard").classList.add("status-active");
+
+      document.getElementById("receiptSection").classList.add("receipt-active");
+
+      document.getElementById("receiptSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      document.getElementById("bookingForm").reset();
+
+      document.getElementById("selesai").min = today;
+
+      document.querySelectorAll(".motor-card").forEach(card => {
+        card.classList.remove("selected");
+      });
+
+      updateSummary();
+      cekStok();
+    })
+    .withFailureHandler(function(error) {
+      sedangMenyimpan = false;
+      button.textContent = "Simpan Pemesanan";
+      button.disabled = false;
+
+      alert(
+        "Gagal menyimpan pesanan:\n" +
+        (error.message || error)
+      );
+
+      cekStok();
+    })
+    .simpanPesanan(data);
+});
+
+/* TAMPILKAN BUKTI */
+function tampilkanBukti(d) {
+  document.getElementById("rNomor").textContent = d.nomorPesanan;
+  document.getElementById("rNama").textContent = d.nama;
+  document.getElementById("rWA").textContent = d.whatsapp;
+  document.getElementById("rAlamat").textContent = d.alamat;
+  document.getElementById("rMotor").textContent = d.motor;
+  document.getElementById("rMulai").textContent = formatTanggal(d.mulai);
+  document.getElementById("rSelesai").textContent = formatTanggal(d.selesai);
+  document.getElementById("rDurasi").textContent = d.durasi + " Hari";
+  document.getElementById("rHarga").textContent = rupiah(d.harga) + " / hari";
+  document.getElementById("rPembayaran").textContent = d.pembayaran;
+  document.getElementById("rStatus").textContent = d.status;
+  document.getElementById("rTotal").textContent = rupiah(d.total);
+}
+
+/* SIMPAN PNG */
+function downloadPNG() {
+  if (!pesananTerakhir) {
+    alert("Bukti sewa belum tersedia.");
+    return;
+  }
+
+  const receipt = document.getElementById("receiptCard");
+
+  html2canvas(receipt, {
+    scale: 2,
+    backgroundColor: "#fff8ed",
+    useCORS: true
+  }).then(function(canvas) {
+    const link = document.createElement("a");
+
+    link.download =
+      "Bukti-Sewa-" +
+      pesananTerakhir.nomorPesanan +
+      ".png";
+
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+  }).catch(function() {
+    alert("Bukti sewa gagal dibuat.");
+  });
+}
+
+/* WHATSAPP AUTO MESSAGE */
+function bukaWA() {
+  if (!pesananTerakhir) {
+    window.open("https://wa.me/" + OWNER_WA, "_blank");
+    return false;
+  }
+
+  const d = pesananTerakhir;
+
+  const pesan =
+    "Halo, saya ingin menyewa motor.%0A%0A" +
+    "*DETAIL PEMESANAN*%0A" +
+    "Nomor Pesanan: " + encodeURIComponent(d.nomorPesanan) + "%0A" +
+    "Nama Customer: " + encodeURIComponent(d.nama) + "%0A" +
+    "WhatsApp: " + encodeURIComponent(d.whatsapp) + "%0A" +
+    "Alamat: " + encodeURIComponent(d.alamat) + "%0A" +
+    "Jenis Motor: " + encodeURIComponent(d.motor) + "%0A" +
+    "Tanggal Sewa: " + encodeURIComponent(formatTanggal(d.mulai)) + "%0A" +
+    "Tanggal Pengembalian: " + encodeURIComponent(formatTanggal(d.selesai)) + "%0A" +
+    "Durasi: " + encodeURIComponent(d.durasi + " hari") + "%0A" +
+    "Harga per Hari: " + encodeURIComponent(rupiah(d.harga)) + "%0A" +
+    "Total: " + encodeURIComponent(rupiah(d.total)) + "%0A" +
+    "Metode Pembayaran: " + encodeURIComponent(d.pembayaran) + "%0A" +
+    "Status: " + encodeURIComponent(d.status) + "%0A%0A" +
+    "Saya ingin konfirmasi pemesanan rental motor.";
+
+  window.open(
+    "https://wa.me/" + OWNER_WA + "?text=" + pesan,
+    "_blank"
+  );
+
+  return false;
+}
+
+/* INIT */
+loadMotor();
+</script>
+
+</body>
+</html>
