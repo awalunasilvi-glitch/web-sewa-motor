@@ -16,5 +16,11 @@ Web App Rental Motor merupakan aplikasi penyewaan motor berbasis web yang diguna
 ##  Link Edusoft Portfolio
 Link project Edusoft: (https://script.google.com/macros/s/AKfycby8WwY99hMKjGUd1C6m6JO72QBgHIRHRihJfttbuTZ5BVNgo9wKGM643kALZ5i076hi/exec)
 
+##  Demo Live Web App
+
+Video demonstrasi penggunaan Web App Rental Motor dapat dilihat melalui YouTube:
+
+▶ Tonton Demo Web App Rental Motor
+
 **Pembuat:** Awaluna Khilma Silvia  
 D3 Teknologi Informasi – Universitas Muhammadiyah Magelang
