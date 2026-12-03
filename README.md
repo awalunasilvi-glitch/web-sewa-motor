@@ -20,7 +20,7 @@ Link project Edusoft: (https://script.google.com/macros/s/AKfycby8WwY99hMKjGUd1C
 
 Video demonstrasi penggunaan Web App Rental Motor dapat dilihat melalui YouTube:
 
-▶ Tonton Demo Web App Rental Motor
+https://youtu.be/dLl7YMcQaZo?si=4VWDjtNT4s385t71
 
 **Pembuat:** Awaluna Khilma Silvia  
 D3 Teknologi Informasi – Universitas Muhammadiyah Magelang
